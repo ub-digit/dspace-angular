@@ -17,16 +17,16 @@ it also carries the repository guidelines and this report.
 
 | Area | 10.1 implementation and comparison decision |
 |---|---|
-| Home news | The 8.x GUPEA override replaced the stock promotional copy and image. The GUPEA 10.1 override uses the target layout and stylesheet, retains localized site CMS content when supplied, and uses the institutional banner and translated introduction as fallback. |
-| Footer | The 8.x GUPEA template omitted the top section and attempted to hide the cookie, privacy and agreement links. The base lifecycle reset the cookie flag and the other two subclass properties were misspelled. The target supports the intended visibility via `info`; adopting those flags also disables the cookie popup. The stock footer preserves accessibility, authorized feedback and configured COAR Notify links. |
-| Communities | Upstream 10.1 already hides the gear. The GUPEA 8.x template also suppressed pagination and its detail. Retain the target paginator, count and RSS input so all communities remain accessible at page size 20. |
-| Item pages | The 8.x changes were six extra fields and embedded URL links for constituent articles. GUPEA overrides the target's untyped and full item templates and inherits their behavior. The target metadata renderer has an opt-in linkification input that preserves controlled vocabulary precedence, language, separators and the stock rendering paths. On the simple item page, the GUPEA template enables it explicitly for the `dc.relation.haspart` field. Full metadata displays complete keys and uses their final segments as the accessible names of the row headers. Embedded links open in the same tab. The stock custom-theme pipe import is unnecessary. |
+| Home news | The 8.x GUPEA override replaced the stock promotional copy and image. The GUPEA 10.1 override always displays the institutional banner and translated introduction using the target layout and stylesheet. |
+| Footer | The 8.x GUPEA template omitted the top section and attempted to hide the cookie, privacy and agreement links. The base lifecycle reset the cookie flag and the other two subclass properties were misspelled. The 10.1 footer preserves the effective 8.x defaults for cookie settings, privacy and the end-user agreement. The top section is hidden by default. The stock footer retains its accessibility, authorized feedback and configured COAR Notify links. |
+| Communities | Upstream 10.1 already hides the gear. The GUPEA 8.x template selected Previous and Next navigation and hid the result count. The GUPEA override hides the numbered pager, result count and gear. Like 8.x, it displays 20 communities per page and retains Previous and Next buttons when more pages exist. |
+| Item pages | The 8.x changes were six extra fields and embedded URL links for constituent articles. GUPEA overrides the target's untyped and full item templates and inherits their behavior. The target metadata renderer has an opt-in linkification input that preserves controlled vocabulary precedence, language, separators and the stock rendering paths. On the simple item page, the GUPEA template enables it explicitly for the `dc.relation.haspart` field. Full metadata displays complete keys and uses their final segments as the accessible names of the row headers. Embedded links open in a new tab with `noopener noreferrer`, matching 8.x. The stock custom-theme pipe import is unnecessary. |
 | Logos and thumbnails | The 8.x logo override removed forced scaling and changed the SVG fallback. The GUPEA stylesheet enables intrinsic logo sizing with a 250px cap and uses the proportional SVG fallback from GUPEA 8.x. The 10.1 thumbnail component has no missing-placeholder option, so GUPEA omits its placeholder branch while preserving the target image and loading states. Item grid overrides drop thumbnail markup for both search results and direct item collections. The stock badge defaults remain because global suppression also hides access and workflow status. |
 | Translations | Merged the changed English keys, institutional OIDC wording and Swedish deltas into the 10.1 files. Retained improved upstream Swedish wording; updated compatible Swedish fallback strings where 8.x supplied translations, including related subscription text with target interpolation intact. Omitted removed keys and preserved newer wording where parameters or meaning changed. Both languages add the eight GUPEA homepage/metadata keys. Restored the 8.x Python workflow and snapshots for generating reviewable candidates from original-language comments. The updater skips entries with changed interpolation parameters. |
 | Modal width | Set the GUPEA Bootstrap 5 medium dialog maximum width to 95%, matching 8.x. |
-| Login and submission | 10.1 discovers backend-advertised methods and exposes an optional per-view method exclusion. Keep advertised methods available until GU confirms the administrative login policy and OIDC deployment. Keep stock workspace/workflow caching pending reproduction of the 8.x loading problem on an authenticated GUPEA 10.1 backend. |
-| Siteimprove | The 8.x browser entry point loaded the vendor script on every production page without consulting the consent service. The 10.1 Orejime configuration has no Siteimprove integration and the GUPEA footer settings disable its popup. Activation requires the institutional consent, withdrawal and SPA tracking behavior to be confirmed. |
-| Container tooling | Stock 10.1 production Dockerfile already uses Node 22, `npm ci` and exec-form PM2 commands. The GUPEA development image uses Node 22, npm lockfile caching and an explicit entrypoint; external Compose configuration was unavailable. Mount project source at `/app` and use a writable `/cache`; ensure `/app/node_modules` is absent or linked to `/cache/node_modules` to use the image cache. Updated institutional script tags to 10.1 and chose `release-2026.11.002` as the local migration label. Avoid using the malformed untracked alternate Dockerfile or applying the old metadata patch. |
+| Login and submission | 10.1 discovers backend-advertised methods and exposes an optional per-view method exclusion. The GUPEA theme filters password sign-in out of the displayed methods and preserves any additional exclusion supplied by the caller. Keep stock workspace/workflow caching pending reproduction of the 8.x loading problem on an authenticated GUPEA 10.1 backend. |
+| Siteimprove | The production browser loads the original Siteimprove script after statistical consent through Orejime. The integration sends visit events for client-side page path changes and stops tracking when consent is withdrawn. Verify live events on GUPEA before release. |
+| Container tooling | The production Dockerfile uses Node 22, `npm ci`, exec-form PM2 commands and the GUPEA 8 GB build heap limit. The GUPEA development image uses Node 22, npm lockfile caching and an explicit entrypoint; external Compose configuration was unavailable. Mount project source at `/app` and use a writable `/cache`; ensure `/app/node_modules` is absent or linked to `/cache/node_modules` to use the image cache. Updated institutional script tags to 10.1 and chose `release-2026.11.002` as the local migration label. Avoid using the malformed untracked alternate Dockerfile or applying the old metadata patch. |
 
 Implementation and code-level verification are separate from institutional
 acceptance. The REST endpoint still points to the public sandbox. No institutional
@@ -343,7 +343,7 @@ All paths in this section are under `src/themes/gupea`.
 | `app/navbar/navbar.component.{ts,html,scss}` | Displays dynamically supplied menu sections and the authenticated mobile user menu. Depends on core navbar state, dynamic component injectors and themed user menu. | **Adapt · Medium.** Check the target menu-section API and Bootstrap classes. |
 | `app/footer/footer.component.{ts,html}` | Customized bottom footer retaining attribution, optional information links and COAR Notify support. Reuses core footer styles and behavior. | **Adapt / Reassess · Low–Medium.** Rebuild from the target footer and carry over the intended visibility choices. See the flag errors below. |
 | `app/home-page/home-news/home-news.component.{ts,html,scss}` | GUPEA title, translated introduction and responsive banner imagery. Depends on translation keys and theme images. | **Adapt · Low–Medium.** Copy content and images; update obsolete Bootstrap markup such as `jumbotron` and confirm responsive behavior. |
-| `app/home-page/top-level-community-list/top-level-community-list.component.{ts,html}` | Removes pagination controls, pagination detail and the settings gear from the homepage community list. Uses the core community observable and collection component. | **Adapt · Low–Medium.** Confirm the target collection inputs. With pagination hidden and page size 20, additional communities may be inaccessible from this list. |
+| `app/home-page/top-level-community-list/top-level-community-list.component.{ts,html}` | Hides the numbered pager, result count and settings gear from the homepage community list. Uses the core community observable and collection component, with Previous and Next available when there are multiple pages. | **Adapt · Low–Medium.** Retain the target collection inputs that reproduce this behavior. |
 | `eager-theme.module.ts` | Lists the six GUPEA overrides for early loading. | **Adapt · Medium.** Replace with target-style component-list registration. |
 | `lazy-theme.module.ts` | Copied module scaffolding with no custom declarations and numerous framework imports. | **Reassess · Low.** Replace with the 10.1 scaffolding; do not retain obsolete module imports. |
 | `styles/theme.scss` | Assembles theme styles. | **Adapt · Low.** Start from the target theme entry point and retain custom overrides. |
@@ -535,11 +535,10 @@ Implementation and reassessment decisions are checked below. Runtime acceptance 
 - [x] Port the GUPEA header logo, navigation layout, search and account controls using the 10.1 header.
 - [x] Reassess the header/navbar wrapper: inherit 10.1; the 8.x GUPEA copy has no local changes.
 - [x] Reassess navbar sections and the mobile user menu: inherit 10.1; no local 8.x changes to port.
-- [x] Decide intended footer link visibility and correct the misspelled property names.
+- [x] Restore the effective 8.x cookie settings, privacy and agreement visibility through the target defaults.
 - [x] Port the footer while retaining required target footer behavior and COAR Notify support.
 - [x] Port homepage title, introduction, banner markup and responsive styles.
-- [x] Review community-list presentation and retain the target collection inputs.
-- [x] Decide how communities beyond the first 20 remain discoverable when pagination is hidden.
+- [x] Restore the GUPEA homepage community list without a numbered pager or result count and retain Previous and Next for multiple pages.
 - [x] Port institutional colors, typography, link, table and breadcrumb styles.
 - [x] Restore the 95% medium modal width in the GUPEA Bootstrap 5 theme.
 - [x] Port supported header, banner, navbar and image CSS variables.
@@ -596,7 +595,7 @@ results, unlinked direct items, missing placeholders and available images.
 - [x] Port and validate favicon and manifest `headTags`.
 - [x] Set recent-submission page size to five.
 - [x] Verify the five-item limit and accession-date sorting on stock 10.1. Confirm GUPEA search configuration at deployment.
-- [x] Port the community-list page size after resolving the pagination decision.
+- [x] Keep the homepage community list at 20 entries.
 - [x] Disable homepage discovery filters using supported target configuration.
 - [x] Verify browser language switching in addition to enabled English and Swedish SSR.
 - [ ] Configure the intended test/production REST endpoints using the deployment configuration inventory.
@@ -615,12 +614,11 @@ results, unlinked direct items, missing placeholders and available images.
 
 ### Authentication, analytics and submission behavior
 
-- [ ] Confirm intended password-authentication policy and administrative access requirements.
+- [x] Restore password-method suppression in the GUPEA sign-in UI.
 - [x] Check target frontend/backend configuration before retaining a UI password-method filter.
-- [ ] Implement any remaining login customization using the current authentication API.
 - [ ] Verify institutional login, logout and administrative access.
-- [ ] Integrate Siteimprove with the target browser startup and existing consent behavior.
-- [ ] Verify production-only analytics loading, SPA navigation tracking and duplicate prevention.
+- [x] Integrate production Siteimprove analytics with the browser consent manager and client-side navigation.
+- [ ] Verify live production analytics, consent withdrawal and navigation events on the institutional deployment.
 - [x] Test stock 10.1 workspace-item resolution before porting the workaround.
 - [x] Test stock 10.1 workflow-item resolution before porting the workaround.
 - [x] Keep stock caching after workspace and workflow smoke tests passed. Revisit if the GUPEA backend reproduces the loading problem.
@@ -642,7 +640,7 @@ results, unlinked direct items, missing placeholders and available images.
 
 - [x] Adapt the production Dockerfile from the 10.1 version using a supported Node runtime.
 - [x] Adapt dependency installation to the target package-manager/lockfile workflow.
-- [x] Verify whether the stock production container heap limit is sufficient.
+- [x] Restore the 8 GB Node heap limit for the production image build.
 - [x] Preserve JSON-form container commands where still applicable.
 - [x] Adapt the multistage development image and dependency cache.
 - [x] Activate the development cache entrypoint in the image and test dependency linking and invalidation.
