@@ -6,5 +6,5 @@ else
   source ./.env
 fi
 
-PRODUCTION_IMAGE="docker.ub.gu.se/dspace-angular:dspace-10.1-${GUB_ANGULAR_VERSION}-dist"
-DEVELOPMENT_IMAGE="docker.ub.gu.se/dspace-angular:dspace-10.1-dev"
+PRODUCTION_IMAGE="docker.ub.gu.se/dspace-angular:dspace-10_x-${GUB_ANGULAR_VERSION}-dist"
+DEVELOPMENT_IMAGE="docker.ub.gu.se/dspace-angular:dspace-10_x-dev"
