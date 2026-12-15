@@ -48,8 +48,3 @@ languages:
   - code: sv
     label: Svenska
     active: true
-
-info:
-  enableCookieConsentPopup: false
-  enablePrivacyStatement: false
-  enableEndUserAgreement: false
