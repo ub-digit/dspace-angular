@@ -35,7 +35,7 @@ homePage:
     # Sort recent submissions by accession date
     sortField: 'dc.date.accessioned'
   topLevelCommunityList:
-    # Communities per page; retain the target pagination controls
+    # Communities displayed on the homepage
     # This will always round to the nearest number from the list of page sizes. e.g. if you set it to 7 it'll use 10
     pageSize: 20
   # Enable or disable the Discover filters on the homepage
